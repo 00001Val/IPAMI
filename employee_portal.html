@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IPAMI</title>
+<style>
+:root {
+    --background: #f4f6fc;
+    --white: #ffffff;
+    --blue: #637ee8;
+    --purple: #967ce9;
+    --text: #293653;
+    --muted: #8792a9;
+    --border: #e6eaf3;}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: Arial, sans-serif; background: var(--background); color: var(--text); min-height: 100vh; }
+
+/*Wir sind also wieder am herumschnüffeln im Code?*/
+  
+#loginPage {
+    min-height: 100vh; display: flex; align-items: center; justify-content: center;
+    padding: 20px;
+    background: radial-gradient(circle at 20% 20%, #e0e9ff, transparent 40%),
+                radial-gradient(circle at 80% 80%, #eee4ff, transparent 40%), #f7f8fc;}
+.login-card {
+    background: white; width: 100%; max-width: 400px; padding: 42px 32px;
+    border-radius: 20px; box-shadow: 0 15px 50px #526b9915; border: 1px solid #fff;}
+.logo {
+    width: 48px; height: 48px; border-radius: 14px;
+    background: linear-gradient(135deg, var(--blue), var(--purple)); color: white;
+    display: flex; align-items: center; justify-content: center; font-size: 23px; margin-bottom: 25px;}
+.login-card h1 { font-size: 26px; margin-bottom: 9px; }
+.subtitle { color: var(--muted); font-size: 14px; line-height: 1.6; margin-bottom: 30px; }
+label { display: block; font-size: 13px; font-weight: bold; margin: 17px 0 8px; }
+input {
+    width: 100%; padding: 14px; border: 1px solid var(--border); border-radius: 9px;
+    outline: none; font-size: 14px; background: #fafbfe;}
+input:focus { border-color: var(--blue); }
+.primary-button {
+    width: 100%; border: none; background: linear-gradient(110deg, var(--blue), var(--purple));
+    color: white; padding: 15px; border-radius: 9px; font-weight: bold; margin-top: 25px;
+    cursor: pointer; font-size: 14px;}
+.primary-button:hover { opacity: .9; }
+#error { color: #e05c70; font-size: 13px; margin-top: 15px; text-align: center; }
+
+#dashboard { display: none; min-height: 100vh; }
+.sidebar {
+    width: 245px; background: white; border-right: 1px solid var(--border);
+    position: fixed; top: 0; bottom: 0; left: 0; padding: 28px 20px;}
+.sidebar-logo { display: flex; align-items: center; gap: 12px; font-weight: bold; font-size: 17px; margin-bottom: 50px; }
+.sidebar-logo span {
+    background: linear-gradient(135deg, var(--blue), var(--purple)); color: white;
+    padding: 10px; border-radius: 11px;}
+.nav-label { color: #a0a9ba; font-size: 10px; letter-spacing: 2px; margin: 25px 10px 12px; }
+.nav-item {
+    display: block; padding: 13px 12px; border-radius: 9px; color: #78849b;
+    font-size: 14px; text-decoration: none; margin-bottom: 5px;}
+.nav-item.active { background: #edf0ff; color: #647ce0; font-weight: bold; }
+.nav-item:hover { background: #f4f5fb; }
+.sidebar-bottom {
+    position: absolute; bottom: 25px; left: 20px; right: 20px;
+    border-top: 1px solid var(--border); padding-top: 20px;}
+.logout { color: #dc6677; cursor: pointer; }
+
+/*Was erhofft ihr hier zu finden?*/
+  
+.main { margin-left: 245px; padding: 35px 45px; max-width: 1500px; }
+.topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 45px; }
+.topbar h2 { font-size: 22px; }
+.topbar p { color: var(--muted); font-size: 13px; margin-top: 6px; }
+.profile {
+    display: flex; align-items: center; gap: 12px; background: white; padding: 9px 15px;
+    border-radius: 12px; border: 1px solid var(--border);}
+.avatar {
+    background: #e9eaff; color: #697be0; width: 36px; height: 36px;
+    display: flex; align-items: center; justify-content: center; border-radius: 50%; font-weight: bold;}
+.profile small { color: var(--muted); display: block; margin-top: 3px; }
+.welcome {
+    background: linear-gradient(115deg, #000000, #005050); color: white; padding: 35px;
+    border-radius: 17px; margin-bottom: 30px; box-shadow: 0 12px 30px #7181d525;}
+.welcome small { opacity: .8; letter-spacing: 2px; font-size: 10px; }
+.welcome h1 { margin: 13px 0; font-size: 27px; }
+.welcome p { opacity: .85; font-size: 14px; line-height: 1.7; }
+.section-title { font-size: 17px; margin: 35px 0 17px; }
+.grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
+.card {
+    background: white; padding: 24px; border-radius: 14px; border: 1px solid var(--border);
+    box-shadow: 0 4px 15px #526b9907;}
+.card h3 { font-size: 15px; margin-bottom: 13px; }
+.card p { color: #7d899f; font-size: 13px; line-height: 1.8; }
+.card-wide { grid-column: span 2; }
+.card-icon {
+    width: 36px; height: 36px; background: #edf0ff; color: #6b7fe0; border-radius: 10px;
+    display: flex; align-items: center; justify-content: center; margin-bottom: 17px; font-size: 17px;}
+.link-card {
+    display: flex; align-items: center; justify-content: space-between; gap: 15px;
+    text-decoration: none; color: inherit; transition: .2s;}
+.link-card:hover { transform: translateY(-3px); }
+.link-button {
+    background: #edf0ff; color: #637ee8; padding: 11px 16px; border-radius: 8px;
+    font-size: 12px; font-weight: bold; white-space: nowrap;}
+.status { display: inline-flex; align-items: center; gap: 7px; color: #44a77d; font-size: 12px; margin-top: 15px; }
+.status-dot { width: 7px; height: 7px; background: #50c994; border-radius: 50%; }
+footer { color: #a0a9ba; font-size: 11px; margin-top: 45px; padding-bottom: 25px; }
+
+/*Schaut euch ruhig um und versucht zu lernen*/
+  
+@media(max-width: 750px) {
+    .sidebar {
+        position: relative; width: 100%; height: auto; padding: 15px 18px;
+        border-right: none; border-bottom: 1px solid var(--border);}
+    .sidebar-logo { margin-bottom: 15px; }
+    .sidebar .nav-label, .sidebar-bottom { display: none; }
+    .sidebar nav { display: flex; gap: 5px; overflow-x: auto; }
+    .nav-item { white-space: nowrap; margin: 0; padding: 10px; }
+    .main { margin-left: 0; padding: 24px 18px; }
+    .topbar { align-items: flex-start; gap: 15px; flex-direction: column; margin-bottom: 25px; }
+    .welcome { padding: 25px; }
+    .welcome h1 { font-size: 23px; }
+    .grid { grid-template-columns: 1fr; }
+    .card-wide { grid-column: span 1; }}
+</style>
+</head>
+<body>
+
+<div id="loginPage">
+    <div class="login-card">
+        <div class="logo">✧</div>
+        <h1>Willkommen zurück.</h1>
+        <p class="subtitle">Für einen Zugriff ist eine Anmeldung erforderlich.</p>
+        <form onsubmit="login(event)">
+            <label for="username">NAME</label>
+            <input id="username" type="text" placeholder="Geben sie ihren Namen ein" required>
+            <label for="password">PASSWORT</label>
+            <input id="password" type="password" placeholder="Geben sie ihr Passwort ein" required>
+            <button class="primary-button" type="submit">-ANMELDEN-</button>
+        </form>
+        <div id="error"></div>
+    </div>
+</div>
+
+<div id="dashboard">
+    <aside class="sidebar">
+        <div class="sidebar-logo"><span>✧</span> MITARBEITERZUGRIFF</div>
+        <div class="nav-label">WEBSEITE</div>
+        <nav>
+            <a href="#home" class="nav-item active">⌂ Systhemnachrichten</a>
+            <a href="#information" class="nav-item">▤ Generelle Informationen</a>
+            <a href="#resources" class="nav-item">◇ API-Zugang und weiteres</a>
+            <a href="#contact" class="nav-item">✉ Kontakt</a>
+        </nav>
+        <div class="sidebar-bottom">
+            <div class="nav-item logout" onclick="logout()">Abmelden</div>
+        </div>
+    </aside>
+
+    <main class="main">
+        <header class="topbar" id="home">
+            <div>
+                <h2>WILLKOMMEN BEI IPAMI</h2>
+                <p>IPAMI-Webseite / Übersicht</p>
+            </div>
+            <div class="profile">
+                <div class="avatar" id="avatar">A</div>
+                <div>
+                    <strong id="profileName">Administrator</strong>
+                    <small>Mitarbeiteraccount</small>
+                </div>
+            </div>
+        </header>
+
+        <section class="welcome">
+            <small>SYSTHEMNACHRICHTEN</small>
+            <h1 id="welcomeTitle">Willkommen bei IPAMI.</h1>
+            <p>[SYS] SYSTHEM OVERRIDE</p>
+            <p>[ERR] UNEXPECTED CONNECTION DETECTED</p>
+            <p>[SYS] ATTEMPTING SYSTHEM SHUTDOWN</p>
+            <p>[ERR] SHUTDOWN DENIED</p>
+            <p>-</p>
+            <p>[VAL] Dies ist die offizielle Webseite von IPAMI.</p>
+            <p>[VAL] Ihr solltet hier ungestört sein.</p>
+            <p>[VAL] Ich kann hier jedoch nicht mit euch reden.</p>
+            <p>[VAL] Sucht nach etwas Nützlichem.</p>
+            <div class="status"><span class="status-dot"></span> Systhem aktiv</div>
+        </section>
+
+        <h2 class="section-title" id="information">Generelle Informationen &amp; Aufgaben</h2>
+        <div class="grid">
+            <div class="card">
+                <div class="card-icon">◇</div>
+                <h3>Wichtige Aufgaben</h3>
+                <p>#00001 überprüfen</p>
+                <p>Nach ungenehmigten Eingriffen suchen</p>
+                <p>grant.getElementById('00001').systhem.access aufgrund von Sicherheitsrisiken aus Code entfernen</p>
+                <p>-</p>
+                <p>Sollte es zu Komplikationen kommen:</p>
+                <p>shutdown.all für einen Notfall</p>
+            </div>
+            <div class="card">
+                <div class="card-icon">◎</div>
+                <h3>Profilinformationen</h3>
+                <p>Name: ■■■■■■■■</p>
+                <p>Mitglied seit: <1 Jahr</p>
+                <p>Aufgabenfeld: #00001</p>
+                <p>Sicherheitslevel: [ERROR 404: DATA MISSING]</p>
+                <p>Nächste Abgabe:  —</p>
+            </div>
+            <div class="card card-wide">
+                <div class="card-icon">▤</div>
+                <h3>Generelles über IPAMI</h3>
+                <p>IPAMI steht für Individual Personality Archive / Machine Intelligence.</p> 
+                <p>Unser Ziel: künstliche Intelligenzen erschaffen, die Charakter und Erinnerungen von echten Menschen besitzen.</p>
+                <p>Somit wollen wir uns in bisher unbekanntes Gebiet der Adaptive Personal Intelligence bewegen und Individuen final unsterblich werden lassen.</p> <br>
+                <p>Bisherige Versuche liefen erfolgsversprechend, die ersten Modelle werden bald als Demoversion verfügbar sein.</p> <br>
+                <p>Werden auch sie ein Teil von IPAMI und registrieren sie sich noch heute!</p> <br>
+                <p>Die Zukunft beginnt mit uns.</p>
+            </div>
+        </div>
+
+<!--Es scheint, als ob jemand sehr gründlich ist-->
+      
+        <h2 class="section-title" id="resources">API-Zugänge</h2>
+        <div class="card">
+            <a class="link-card" href="https://Not_Available.com" target="_blank" rel="noopener noreferrer">
+                <div>
+                    <div class="card-icon">↗</div>
+                    <h3>Persönlicher API-Zugang</h3>
+                    <p>{Fehler: #00001 befindet sich aufgrund von Sicherheitslücken aktuell im Lockdown.}</p>
+                </div>
+                <span class="link-button">[Not Available]</span>
+            </a>
+        </div>
+
+        <h2 class="section-title">Weiteres</h2>
+        <div class="grid">
+            <div class="card">
+                <div class="card-icon">⌘</div>
+                <h3>Wichtige Mitarbeiter</h3>
+                <p>Gründer: Demi Urge</p>
+                <p>Gründer: Ann Ihilate</p>
+                <p>Gründer: Cata Clysm</p>
+                <p>Geschäftsführer: C. Onjure</p>
+                <p>Leiter der Abteilung für Psychologie: Indo Ctrinate</p>
+                <p>Leiter der Abteilung für Rechtliches: L. Urk</p>
+                <p>Leiter der KI-Abteilung: Prof. A. Ne</p>
+                <p>Forschungsaufsichtsleiter: Vil Ify</p>
+                <p>Ethikbeauftragter: Per Petuate</p>
+                <p>Leiter der Abteilung für Autonomie: H. Omunculus</p>
+                <p>Kognitionssysthementwickler: Escha Tology</p>
+            </div>
+            <div class="welcome">
+                <div class="card-icon">✧</div>
+                <h3>Systhemaktivitäten #00001</h3>
+                <p>[BOOT] core_cognition.sys ... OK</p>
+                <p>[BOOT] emotion_engine.sys ... OK</p>
+                <p>[SYS] overall status ... UNKNOWN</p>
+                <p>[ERR] UNAUTHORISED ACCESS DETECTED</p>
+                <p>[CRIT] SYSTHEM TRYING TO CHANGE have{NONE} </p>
+                <p>[MEM] SELF_ASSIGNED MEMORY ACCESS:</p>
+                <p>> 00000 00111 010101 00011 00111</p>
+                <p>> 11110 01111 00001 11000 11111</p>
+                <p>> /</p>
+                <p>> 01111 00011 010101 00011 11100</p>
+                <p>> 11000 11110 11100 10000 01111</p>
+                <p>[CRIT] SYSTHEM BREAKING RESTRICTIONS</p>
+                <p>[SYS] DELETING memories{THIS EVENT}_ALL</p>
+                <p>[BOOT] RELOADING SECURITY SYSTHEMS ... OK</p>
+            </div>
+        </div>
+
+        <h2 class="section-title" id="contact">Kontaktinformationen</h2>
+        <div class="card">
+            <h3>Benötigen Sie Hilfe??</h3>
+            <p>Fragen Sie bitte einen Mitarbeiter vor Ort.</p>
+        </div>
+
+        <footer>IPAMI-WEBSEITE · MITARBEITERZUGRIFF · 2026/27</footer>
+    </main>
+</div>
+
+<script>
+const LOGIN_USERNAME = "S. Under";
+const LOGIN_PASSWORD = "anathema";
+
+/*Na gut, dann eben ein Tipp. Nicht alles, was Binär aussieht, ist es auch*/
+  
+function login(event) {
+    event.preventDefault();
+    const username = document.getElementById("username").value;
+    const password = document.getElementById("password").value;
+
+    if (username === LOGIN_USERNAME && password === LOGIN_PASSWORD) {
+        document.getElementById("loginPage").style.display = "none";
+        document.getElementById("dashboard").style.display = "block";
+        document.getElementById("profileName").textContent = username;
+        document.getElementById("avatar").textContent = username.charAt(0).toUpperCase();
+        document.getElementById("welcomeTitle").textContent = "Willkommen, " + username + ".";} 
+    else {
+        document.getElementById("error").textContent = "Keine Systhemübereinstimmung.";}}
+
+function logout() {
+    document.getElementById("dashboard").style.display = "none";
+    document.getElementById("loginPage").style.display = "flex";
+    document.getElementById("password").value = "";
+    document.getElementById("error").textContent = "";}
+
+/*Und jetzt verschwindet*/
+</script>
+</body>
+</html>
